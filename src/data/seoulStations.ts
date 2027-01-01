@@ -1385,7 +1385,7 @@ export const SEOUL_STATIONS: Station[] = [
     labelPos: 'left',
     major: true,
     expressLines: ['L9'],
-    exitTipZh: '連通金浦機場國內／國際航廈及 Lotte Mall；9號線急行起點',
+    exitTipZh: '連通金浦機場國內／國際客運大樓及 Lotte Mall；9號線急行起點',
     exitTipKo: '김포공항 터미널·롯데몰 연결 · 9호선 급행 출발',
   },
   {
@@ -2151,10 +2151,10 @@ export const SEOUL_STATIONS: Station[] = [
   // === AREX AIRPORT RAILROAD ===
   {
     id: 'incheon-t2',
-    nameZh: '仁川機場第2航廈',
+    nameZh: '仁川機場二號客運大樓',
     nameKo: '인천공항2터미널',
     nameEn: 'Incheon Int\'l Airport T2',
-    aliases: ['仁川機場T2', 'ICN T2', '大韓航空', '仁川二航'],
+    aliases: ['仁川機場T2', '仁川機場第2航廈', 'ICN T2', '大韓航空', '仁川二航'],
     lines: ['AREX'],
     codes: { AREX: 'A11' },
     lng: 126.4337,
@@ -2169,10 +2169,10 @@ export const SEOUL_STATIONS: Station[] = [
   },
   {
     id: 'incheon-t1',
-    nameZh: '仁川機場第1航廈',
+    nameZh: '仁川機場一號客運大樓',
     nameKo: '인천공항1터미널',
     nameEn: 'Incheon Int\'l Airport T1',
-    aliases: ['仁川機場T1', 'ICN T1', '仁川一航', '仁川機場'],
+    aliases: ['仁川機場T1', '仁川機場第1航廈', 'ICN T1', '仁川一航', '仁川機場'],
     lines: ['AREX'],
     codes: { AREX: 'A10' },
     lng: 126.4525,

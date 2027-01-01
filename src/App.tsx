@@ -18,7 +18,7 @@ import { RealMapView } from './components/RealMapView';
 import { RoutePanel } from './components/RoutePanel';
 import { SchematicMapView } from './components/SchematicMapView';
 import { TaxiCardModal } from './components/TaxiCardModal';
-import { LINE_MAP, SEOUL_LINES } from './data/seoulLines';
+import { LINE_MAP } from './data/seoulLines';
 import { POI_CATEGORY_META, SEOUL_POIS } from './data/seoulPois';
 import { STATION_MAP } from './data/seoulStations';
 import type {
@@ -44,7 +44,7 @@ const POI_CATEGORIES: Array<{ key: PoiCategory | 'all' | 'none'; label: string }
   { key: 'landmark', label: '地標' },
   { key: 'shopping', label: '購物' },
   { key: 'food', label: '美食市場' },
-  { key: 'cafe', label: '文青咖啡' },
+  { key: 'cafe', label: '文青 Cafe' },
   { key: 'nature', label: '公園漢江' },
   { key: 'transport', label: '機場' },
   { key: 'none', label: '隱藏景點' },
@@ -621,46 +621,9 @@ export function App() {
           </div>
         </div>
 
-        {/* === SUBWAY LINE FILTER BAR === */}
-        <div className="filter-strip-row">
-          <div className="line-filter-strip" role="group" aria-label="篩選地鐵路線">
-            <button
-              type="button"
-              className={`line-pill all-pill ${activeLineFilter === null ? 'is-active' : ''}`}
-              onClick={() => setActiveLineFilter(null)}
-            >
-              全線
-            </button>
-            {SEOUL_LINES.map((line) => {
-              const isActive = activeLineFilter === line.id;
-              return (
-                <button
-                  key={line.id}
-                  type="button"
-                  className={`line-pill ${isActive ? 'is-active' : ''}`}
-                  style={
-                    isActive
-                      ? { backgroundColor: line.color, color: line.textColor, borderColor: line.color }
-                      : undefined
-                  }
-                  onClick={() =>
-                    setActiveLineFilter((prev) => (prev === line.id ? null : line.id))
-                  }
-                  title={`${line.nameZh} (${line.nameKo})`}
-                >
-                  <span
-                    className="pill-dot"
-                    style={{
-                      backgroundColor: isActive ? line.textColor : line.color,
-                    }}
-                  />
-                  <span>{line.code}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {viewMode === 'map' && (
+        {/* === POI CATEGORY FILTER BAR (REAL MAP ONLY) === */}
+        {viewMode === 'map' && (
+          <div className="filter-strip-row">
             <div className="poi-filter-strip" role="group" aria-label="篩選景點分類">
               {POI_CATEGORIES.map((cat) => (
                 <button
@@ -673,8 +636,8 @@ export function App() {
                 </button>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </header>
 
       {/* === MAIN INTERACTIVE MAP / SCHEMATIC STAGE === */}

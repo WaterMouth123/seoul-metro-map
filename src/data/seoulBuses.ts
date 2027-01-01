@@ -17,7 +17,7 @@ export const SEOUL_BUS_STOPS: BusStop[] = [
   {
     id: 'bs-icn-t2',
     arsId: '35-611',
-    nameZh: '仁川機場 第2航廈',
+    nameZh: '仁川機場 二號客運大樓 (T2)',
     nameKo: '인천공항 2터미널',
     nameEn: 'Incheon Airport T2',
     districtZh: '仁川機場',
@@ -31,7 +31,7 @@ export const SEOUL_BUS_STOPS: BusStop[] = [
   {
     id: 'bs-icn-t1',
     arsId: '35-610',
-    nameZh: '仁川機場 第1航廈',
+    nameZh: '仁川機場 一號客運大樓 (T1)',
     nameKo: '인천공항 1터미널',
     nameEn: 'Incheon Airport T1',
     districtZh: '仁川機場',
