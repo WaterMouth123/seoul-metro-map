@@ -2095,6 +2095,7 @@ input {
   padding: 13px 16px;
   border-bottom: 1px solid var(--border);
   background: #fafaf8;
+  flex-shrink: 0;
 }
 
 .bus-panel-title {
@@ -2122,6 +2123,7 @@ input {
   gap: 10px;
   flex-wrap: wrap;
   padding: 10px 14px 8px;
+  flex-shrink: 0;
 }
 
 .bus-tabs {
@@ -2186,10 +2188,11 @@ input {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 0 14px 10px;
+  padding: 4px 14px 10px;
   overflow-x: auto;
   border-bottom: 1px solid var(--border);
   scrollbar-width: none;
+  flex-shrink: 0;
 }
 
 .bus-cat-strip::-webkit-scrollbar {
