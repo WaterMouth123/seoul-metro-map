@@ -2858,3 +2858,307 @@ input {
   color: #ffffff;
   border-color: #0284c7;
 }
+
+/* === MOBILE-FIRST APP EXPERIENCE (<= 860px) === */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@supports (height: 100dvh) {
+  .app-shell {
+    height: 100dvh;
+  }
+}
+
+@media (max-width: 860px) {
+  /* Hide desktop brand & desktop action buttons — replaced by sleek bottom tab bar */
+  .brand-chip,
+  .top-actions {
+    display: none !important;
+  }
+
+  .top-hud {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .search-wrap {
+    order: 1;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .search-input-box {
+    height: 44px;
+    border-radius: 999px;
+    padding: 0 14px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .search-input-box input {
+    font-size: 14.5px;
+  }
+
+  .search-dropdown {
+    max-height: 58dvh;
+    border-radius: 16px;
+  }
+
+  .filter-strip-row {
+    gap: 5px;
+  }
+
+  .line-filter-strip,
+  .poi-filter-strip {
+    width: 100%;
+    padding: 3px 5px;
+  }
+
+  .line-pill,
+  .poi-pill {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+
+  /* Native-app 5-tab Bottom Navigation Bar */
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+
+  .mobile-bottom-nav button {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    border-radius: 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-bottom-nav button.is-active {
+    color: #111827;
+    font-weight: 700;
+  }
+
+  .mobile-bottom-nav button.is-active.gps {
+    color: #0284c7;
+  }
+
+  .mob-nav-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mob-nav-badge {
+    position: absolute;
+    top: -6px;
+    right: -18px;
+    font-style: normal;
+    font-size: 9px;
+    font-weight: 700;
+    background: var(--accent);
+    color: #ffffff;
+    padding: 1px 5px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .mob-nav-badge.bus {
+    background: #1d4ed8;
+  }
+
+  /* Bottom sheets dock cleanly ABOVE the mobile bottom nav bar */
+  .detail-card,
+  .route-panel,
+  .bus-panel {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 100% !important;
+    max-height: 64dvh !important;
+    border-radius: 20px 20px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    padding-top: 12px;
+    z-index: 35 !important;
+  }
+
+  .detail-card::before,
+  .route-panel::before,
+  .bus-panel::before {
+    content: '';
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: #d1d5db;
+    margin: 0 auto 8px;
+    flex-shrink: 0;
+  }
+
+  /* Zoom controls sit neatly above bottom nav bar */
+  .map-zoom-controls,
+  .main-stage.has-detail .map-zoom-controls {
+    right: 10px !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .map-zoom-controls button {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* GPS bar sits cleanly above bottom nav bar */
+  .gps-status-bar {
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 16px);
+    padding: 10px 12px;
+    z-index: 32;
+  }
+
+  .gps-near-card {
+    min-width: 100%;
+  }
+
+  .gps-route-start-btn {
+    width: 100%;
+  }
+
+  /* === TRANSFORM BUS TABLES INTO CLEAN MOBILE CARDS === */
+  .bus-panel-head {
+    padding: 6px 14px 10px;
+  }
+
+  .bus-panel-title span {
+    display: none;
+  }
+
+  .bus-toolbar {
+    padding: 8px 12px 6px;
+    gap: 7px;
+  }
+
+  .bus-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bus-search-box {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .bus-data-table thead,
+  .bus-subtable thead {
+    display: none;
+  }
+
+  .bus-data-table,
+  .bus-data-table tbody,
+  .bus-data-table tr,
+  .bus-data-table td,
+  .bus-subtable,
+  .bus-subtable tbody,
+  .bus-subtable tr,
+  .bus-subtable td {
+    display: block;
+    width: 100% !important;
+  }
+
+  .bus-data-table > tbody > tr:not(.bus-stops-detail-row) {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bus-data-table > tbody > tr:not(.bus-stops-detail-row) > td {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .bus-num-cell {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bus-meta-cell {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .bus-subtable-wrap {
+    padding: 8px 10px 10px;
+  }
+
+  .bus-subtable-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bus-subtable tbody tr {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .bus-subtable tbody td {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .stop-row-actions {
+    margin-top: 4px;
+    width: 100%;
+  }
+
+  .stop-row-actions button {
+    flex: 1;
+    justify-content: center;
+    height: 32px;
+  }
+
+  /* Taxi card full-bleed comfort on phones */
+  .taxi-modal-backdrop {
+    padding: 12px;
+  }
+
+  .taxi-body {
+    padding: 24px 18px 20px;
+  }
+
+  .ts-ko {
+    font-size: 17px;
+  }
+}

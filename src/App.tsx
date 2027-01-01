@@ -177,10 +177,16 @@ export function App() {
     };
   }, [query]);
 
+  const isMobileViewport = () => typeof window !== 'undefined' && window.innerWidth <= 860;
+
   const handleSelectStation = (station: Station, shouldFly = true) => {
     setSelected({ type: 'station', station });
     setSearchFocused(false);
     setFocusStationId(station.id);
+    if (isMobileViewport()) {
+      setBusOpen(false);
+      setRouteOpen(false);
+    }
     if (shouldFly) {
       setFlyTarget({ lng: station.lng, lat: station.lat, zoom: 14.1, ts: Date.now() });
     }
@@ -192,6 +198,10 @@ export function App() {
     }
     setSelected({ type: 'poi', poi });
     setSearchFocused(false);
+    if (isMobileViewport()) {
+      setBusOpen(false);
+      setRouteOpen(false);
+    }
     // POIs live on Real Geographic Map; switch gently if currently in schematic view
     if (viewMode === 'schematic') {
       setViewMode('map');
@@ -212,12 +222,20 @@ export function App() {
     setFromStationId(stationId);
     setRouteOpen(true);
     setActiveLineFilter(null);
+    if (isMobileViewport()) {
+      setSelected(null);
+      setBusOpen(false);
+    }
   };
 
   const handleSetRouteEnd = (stationId: string) => {
     setToStationId(stationId);
     setRouteOpen(true);
     setActiveLineFilter(null);
+    if (isMobileViewport()) {
+      setSelected(null);
+      setBusOpen(false);
+    }
   };
 
   const handleSwapRoute = () => {
@@ -242,6 +260,9 @@ export function App() {
     setActiveBusStopId(stop.id);
     if (viewMode === 'schematic') {
       setViewMode('map');
+    }
+    if (isMobileViewport()) {
+      setBusOpen(false);
     }
     setFlyTarget({ lng: stop.lng, lat: stop.lat, zoom: 14.8, ts: Date.now() });
   };
@@ -827,6 +848,88 @@ export function App() {
           />
         )}
       </main>
+
+      {/* === MOBILE BOTTOM NAVIGATION BAR (<= 860px) === */}
+      <nav className="mobile-bottom-nav" aria-label="手機版主選單">
+        <button
+          type="button"
+          className={viewMode === 'map' && !busOpen && !routeOpen ? 'is-active' : ''}
+          onClick={() => {
+            setViewMode('map');
+            setBusOpen(false);
+            setRouteOpen(false);
+          }}
+        >
+          <MapIcon size={19} />
+          <span>真實地圖</span>
+        </button>
+
+        <button
+          type="button"
+          className={viewMode === 'schematic' && !busOpen && !routeOpen ? 'is-active' : ''}
+          onClick={() => {
+            setViewMode('schematic');
+            setBusOpen(false);
+            setRouteOpen(false);
+          }}
+        >
+          <TrainFront size={19} />
+          <span>地鐵圖</span>
+        </button>
+
+        <button
+          type="button"
+          className={routeOpen ? 'is-active' : ''}
+          onClick={() => {
+            const next = !routeOpen;
+            setRouteOpen(next);
+            if (next) {
+              setBusOpen(false);
+              setSelected(null);
+            }
+          }}
+        >
+          <span className="mob-nav-icon-wrap">
+            <Route size={19} />
+            {activeRoute && activeRoute.legs.length > 0 && (
+              <em className="mob-nav-badge">{activeRoute.totalMinutes}分</em>
+            )}
+          </span>
+          <span>路線規劃</span>
+        </button>
+
+        <button
+          type="button"
+          className={busOpen ? 'is-active' : ''}
+          onClick={() => {
+            const next = !busOpen;
+            setBusOpen(next);
+            if (next) {
+              setRouteOpen(false);
+              setSelected(null);
+            }
+          }}
+        >
+          <span className="mob-nav-icon-wrap">
+            <Bus size={19} />
+            {activeBusRoute && <em className="mob-nav-badge bus">{activeBusRoute.number}</em>}
+          </span>
+          <span>巴士表</span>
+        </button>
+
+        <button
+          type="button"
+          className={gpsStatus === 'active' || gpsBarOpen ? 'is-active gps' : ''}
+          onClick={() => {
+            setBusOpen(false);
+            setRouteOpen(false);
+            handleRequestGps();
+          }}
+        >
+          {gpsStatus === 'locating' ? <Loader2 size={19} className="spin" /> : <Crosshair size={19} />}
+          <span>GPS</span>
+        </button>
+      </nav>
 
       {/* Full-Screen Korean Taxi / Asking Card Modal */}
       {taxiCard && (

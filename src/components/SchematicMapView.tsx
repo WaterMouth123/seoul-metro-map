@@ -94,9 +94,21 @@ export const SchematicMapView: React.FC<SchematicMapViewProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState({ scale: 1.05, x: -30, y: -10 });
+  const transformRef = useRef(transform);
+  transformRef.current = transform;
+
   const [isDragging, setIsDragging] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const dragStartRef = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
+  const pinchStartRef = useRef<{
+    dist: number;
+    scale: number;
+    midX: number;
+    midY: number;
+    tx: number;
+    ty: number;
+  } | null>(null);
   const hasMovedRef = useRef(false);
 
   const fitToContainer = useCallback(() => {
@@ -104,13 +116,15 @@ export const SchematicMapView: React.FC<SchematicMapViewProps> = ({
     if (!el) return;
     const rect = el.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const topHudOffset = 114;
-    const usableH = Math.max(300, rect.height - topHudOffset - 36);
-    const scaleX = (rect.width - 80) / 1680;
+    const isMobile = rect.width <= 860;
+    const topHudOffset = isMobile ? 104 : 114;
+    const bottomHudOffset = isMobile ? 74 : 36;
+    const usableH = Math.max(260, rect.height - topHudOffset - bottomHudOffset);
+    const scaleX = (rect.width - (isMobile ? 24 : 80)) / (isMobile ? 1280 : 1680);
     const scaleY = usableH / 1060;
-    const baseScale = Math.max(0.52, Math.min(1.2, Math.min(scaleX, scaleY)));
-    const centerX = 910;
-    const centerY = 640;
+    const baseScale = Math.max(isMobile ? 0.48 : 0.52, Math.min(1.2, Math.min(scaleX, scaleY)));
+    const centerX = isMobile ? 930 : 910;
+    const centerY = isMobile ? 600 : 640;
     setTransform({
       scale: baseScale,
       x: rect.width / 2 - centerX * baseScale,
@@ -130,13 +144,15 @@ export const SchematicMapView: React.FC<SchematicMapViewProps> = ({
     const st = STATION_MAP[focusStationId];
     if (!st) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const targetScale = Math.max(transform.scale, 1.15);
+    const isMobile = rect.width <= 860;
+    const targetScale = Math.max(transformRef.current.scale, isMobile ? 0.95 : 1.15);
+    // On mobile, place focused station in upper half so bottom sheet doesn't cover it
+    const targetY = isMobile ? rect.height * 0.34 : rect.height / 2;
     setTransform({
       scale: targetScale,
       x: rect.width / 2 - st.sx * targetScale,
-      y: rect.height / 2 - st.sy * targetScale,
+      y: targetY - st.sy * targetScale,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusStationId]);
 
   // Fit route bounds when a route is computed
@@ -153,17 +169,18 @@ export const SchematicMapView: React.FC<SchematicMapViewProps> = ({
       maxY = Math.max(maxY, st.sy);
     }
     if (!isFinite(minX)) return;
-    const padX = 280;
-    const padY = 220;
-    const spanX = Math.max(420, maxX - minX + padX * 2);
-    const spanY = Math.max(320, maxY - minY + padY * 2);
-    const scale = Math.max(0.65, Math.min(1.45, Math.min(rect.width / spanX, rect.height / spanY)));
+    const isMobile = rect.width <= 860;
+    const padX = isMobile ? 160 : 280;
+    const padY = isMobile ? 160 : 220;
+    const spanX = Math.max(360, maxX - minX + padX * 2);
+    const spanY = Math.max(280, maxY - minY + padY * 2);
+    const scale = Math.max(0.55, Math.min(1.45, Math.min(rect.width / spanX, rect.height / spanY)));
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     setTransform({
       scale,
       x: rect.width / 2 - cx * scale,
-      y: rect.height / 2 - cy * scale,
+      y: (isMobile ? rect.height * 0.36 : rect.height / 2) - cy * scale,
     });
   }, [route]);
 
@@ -175,7 +192,7 @@ export const SchematicMapView: React.FC<SchematicMapViewProps> = ({
     const py = clientY !== undefined ? clientY - rect.top : rect.height / 2;
 
     setTransform((prev) => {
-      const nextScale = Math.max(0.45, Math.min(2.6, prev.scale * factor));
+      const nextScale = Math.max(0.42, Math.min(2.6, prev.scale * factor));
       const ratio = nextScale / prev.scale;
       return {
         scale: nextScale,
@@ -196,29 +213,94 @@ export const SchematicMapView: React.FC<SchematicMapViewProps> = ({
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;
-    setIsDragging(true);
-    hasMovedRef.current = false;
-    dragStartRef.current = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y };
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size === 1) {
+      setIsDragging(true);
+      hasMovedRef.current = false;
+      pinchStartRef.current = null;
+      dragStartRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        tx: transformRef.current.x,
+        ty: transformRef.current.y,
+      };
+    } else if (activePointersRef.current.size === 2) {
+      // Begin two-finger pinch-to-zoom
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const rect = containerRef.current?.getBoundingClientRect();
+      const midX = (pts[0].x + pts[1].x) / 2 - (rect?.left ?? 0);
+      const midY = (pts[0].y + pts[1].y) / 2 - (rect?.top ?? 0);
+      hasMovedRef.current = true;
+      dragStartRef.current = null;
+      pinchStartRef.current = {
+        dist: Math.max(10, dist),
+        scale: transformRef.current.scale,
+        midX,
+        midY,
+        tx: transformRef.current.x,
+        ty: transformRef.current.y,
+      };
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDragging || !dragStartRef.current) return;
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = e.clientY - dragStartRef.current.y;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+    if (!activePointersRef.current.has(e.pointerId)) return;
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    // Two-finger pinch zoom
+    if (activePointersRef.current.size === 2 && pinchStartRef.current) {
+      const pts = Array.from(activePointersRef.current.values());
+      const currDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const rect = containerRef.current?.getBoundingClientRect();
+      const currMidX = (pts[0].x + pts[1].x) / 2 - (rect?.left ?? 0);
+      const currMidY = (pts[0].y + pts[1].y) / 2 - (rect?.top ?? 0);
+
+      const { dist, scale, midX, midY, tx, ty } = pinchStartRef.current;
+      const nextScale = Math.max(0.42, Math.min(2.6, scale * (currDist / dist)));
+      const ratio = nextScale / scale;
+      const nextX = currMidX - (midX - tx) * ratio;
+      const nextY = currMidY - (midY - ty) * ratio;
+
+      setTransform({ scale: nextScale, x: nextX, y: nextY });
+      return;
+    }
+
+    // Single-finger / mouse pan (capture local values so React updater NEVER reads a nulled ref!)
+    const start = dragStartRef.current;
+    if (!isDragging || !start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
       hasMovedRef.current = true;
     }
+    const nextX = start.tx + dx;
+    const nextY = start.ty + dy;
     setTransform((prev) => ({
       ...prev,
-      x: dragStartRef.current!.tx + dx,
-      y: dragStartRef.current!.ty + dy,
+      x: nextX,
+      y: nextY,
     }));
   };
 
-  const handlePointerUp = () => {
-    setIsDragging(false);
-    dragStartRef.current = null;
+  const handlePointerUp = (e: React.PointerEvent) => {
+    activePointersRef.current.delete(e.pointerId);
+    if (activePointersRef.current.size === 0) {
+      setIsDragging(false);
+      dragStartRef.current = null;
+      pinchStartRef.current = null;
+    } else if (activePointersRef.current.size === 1) {
+      // Smoothly transition back to single-finger pan after lifting one finger from pinch
+      const remaining = Array.from(activePointersRef.current.values())[0];
+      pinchStartRef.current = null;
+      dragStartRef.current = {
+        x: remaining.x,
+        y: remaining.y,
+        tx: transformRef.current.x,
+        ty: transformRef.current.y,
+      };
+    }
   };
 
   const routeStationSet = useMemo(() => {
